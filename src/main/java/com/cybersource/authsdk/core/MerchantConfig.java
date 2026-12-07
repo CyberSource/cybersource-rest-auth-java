@@ -201,6 +201,12 @@ public class MerchantConfig {
 	 */
 	private String clientCertPassword;
 
+	/***
+	 * Flag to attach the per-call OkHttp network event listener (DNS/connect/TLS/request/response
+	 * lifecycle and connection-failure logging). Disabled by default.
+	 */
+	private boolean enableNetworkEventLogging = false;
+
 	/* Proxy server related parameters */
 
 	/***
@@ -686,6 +692,8 @@ public class MerchantConfig {
 			this.setClientSecret(this.getProps().getProperty("clientSecret"));
 		}
 
+		this.setEnableNetworkEventLogging(Boolean.valueOf(this.getProps().getOrDefault("enableNetworkEventLogging", false).toString().trim()));
+
 		this.setUseProxy(Boolean.valueOf(this.getProps().getOrDefault("useProxy", false).toString()));
 
 		if (this.isUseProxyEnabled()) {
@@ -724,35 +732,35 @@ public class MerchantConfig {
 		int tempValue;
 
 		tempValue = Integer.parseInt(this.getProps().getProperty("userDefinedConnectionTimeout", GlobalLabelParameters.DEFAULT_MAX_CONNECT_TIMEOUT_IN_SECONDS));
-		if(tempValue <= Integer.parseInt(GlobalLabelParameters.DEFAULT_MAX_CONNECT_TIMEOUT_IN_SECONDS)) {
+		if(tempValue <= 0) {
 			logger.warn("Provided Connection Timeout Value is Incorrect, Defaulting to " + GlobalLabelParameters.DEFAULT_MAX_CONNECT_TIMEOUT_IN_SECONDS);
 			tempValue = Integer.parseInt(GlobalLabelParameters.DEFAULT_MAX_CONNECT_TIMEOUT_IN_SECONDS);
 		}
 		this.setUserDefinedConnectionTimeout(tempValue);
 
 		tempValue = Integer.parseInt(this.getProps().getProperty("userDefinedReadTimeout", GlobalLabelParameters.DEFAULT_MAX_READ_TIMEOUT_IN_SECONDS));
-		if(tempValue <= Integer.parseInt(GlobalLabelParameters.DEFAULT_MAX_READ_TIMEOUT_IN_SECONDS)) {
+		if(tempValue <= 0) {
 			logger.warn("Provided Read Timeout Value is Incorrect, Defaulting to " + GlobalLabelParameters.DEFAULT_MAX_READ_TIMEOUT_IN_SECONDS);
 			tempValue = Integer.parseInt(GlobalLabelParameters.DEFAULT_MAX_READ_TIMEOUT_IN_SECONDS);
 		}
 		this.setUserDefinedReadTimeout(tempValue);
 
 		tempValue = Integer.parseInt(this.getProps().getProperty("userDefinedWriteTimeout", GlobalLabelParameters.DEFAULT_MAX_WRITE_TIMEOUT_IN_SECONDS));
-		if(tempValue <= Integer.parseInt(GlobalLabelParameters.DEFAULT_MAX_WRITE_TIMEOUT_IN_SECONDS)) {
+		if(tempValue <= 0) {
 			logger.warn("Provided Write Timeout Value is Incorrect, Defaulting to " + GlobalLabelParameters.DEFAULT_MAX_WRITE_TIMEOUT_IN_SECONDS);
 			tempValue = Integer.parseInt(GlobalLabelParameters.DEFAULT_MAX_WRITE_TIMEOUT_IN_SECONDS);
 		}
 		this.setUserDefinedWriteTimeout(tempValue);
 
 		tempValue = Integer.parseInt(this.getProps().getProperty("userDefinedKeepAliveDuration", GlobalLabelParameters.DEFAULT_MAX_KEEP_ALIVE_DURATION_IN_SECONDS));
-		if(tempValue <= Integer.parseInt(GlobalLabelParameters.DEFAULT_MAX_KEEP_ALIVE_DURATION_IN_SECONDS)) {
+		if(tempValue <= 0) {
 			logger.warn("Provided Keep Alive Duration Value is Incorrect, Defaulting to " + GlobalLabelParameters.DEFAULT_MAX_KEEP_ALIVE_DURATION_IN_SECONDS);
 			tempValue = Integer.parseInt(GlobalLabelParameters.DEFAULT_MAX_KEEP_ALIVE_DURATION_IN_SECONDS);
 		}
 		this.setUserDefinedKeepAliveDuration(tempValue);
 
 		tempValue = Integer.parseInt(this.getProps().getProperty("userDefinedMaxIdleConnections", GlobalLabelParameters.DEFAULT_MAX_IDLE_CONNECTIONS));
-		if (tempValue <= Integer.parseInt(GlobalLabelParameters.DEFAULT_MAX_IDLE_CONNECTIONS)) {
+		if (tempValue <= 0) {
 			logger.warn("Provided Max Idle Connections Value is Incorrect, Defaulting to " + GlobalLabelParameters.DEFAULT_MAX_IDLE_CONNECTIONS);
 			tempValue = Integer.parseInt(GlobalLabelParameters.DEFAULT_MAX_IDLE_CONNECTIONS);
 		}
@@ -1192,6 +1200,14 @@ public class MerchantConfig {
 
 	public void setRefreshToken(String refreshToken) {
 		this.refreshToken = refreshToken;
+	}
+
+	public boolean isEnableNetworkEventLogging() {
+		return enableNetworkEventLogging;
+	}
+
+	private void setEnableNetworkEventLogging(boolean enableNetworkEventLogging) {
+		this.enableNetworkEventLogging = enableNetworkEventLogging;
 	}
 
 	public boolean isUseProxyEnabled() {

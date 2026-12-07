@@ -221,4 +221,179 @@ public class MerchantConfigTest {
         assertTrue(result);
     }
 
+    // ===== Timeout / pool config tests (resilience fix: CAPIC-scmp-client-java#4194) =====
+    // A merchant-supplied value tighter than the shipped default must be honored, not
+    // silently clamped back up to the default and logged as "Incorrect".
+
+    private MerchantConfig configWithTimeoutProps(Properties overrides) throws ConfigException {
+        Properties timeoutProps = new Properties();
+        timeoutProps.setProperty("authenticationType", "http_signature");
+        timeoutProps.setProperty("merchantID", "testrest");
+        timeoutProps.setProperty("runEnvironment", "apitest.cybersource.com");
+        timeoutProps.setProperty("merchantKeyId", "08c94330-f618-42a3-b09d-e1e43be5efda");
+        timeoutProps.setProperty("merchantsecretKey", "yBJxy6LjM2TmcPGu+GaJrHtkke25fPpUX+UY6/L/1tE=");
+        timeoutProps.putAll(overrides);
+        return new MerchantConfig(timeoutProps);
+    }
+
+    @Test
+    public void testTighterReadTimeoutThanDefaultIsHonored() throws ConfigException {
+        Properties overrides = new Properties();
+        overrides.setProperty("userDefinedReadTimeout", "3");
+        MerchantConfig config = configWithTimeoutProps(overrides);
+        assertEquals(3, config.getUserDefinedReadTimeout());
+    }
+
+    @Test
+    public void testZeroReadTimeoutFallsBackToDefault() throws ConfigException {
+        Properties overrides = new Properties();
+        overrides.setProperty("userDefinedReadTimeout", "0");
+        MerchantConfig config = configWithTimeoutProps(overrides);
+        assertEquals(10, config.getUserDefinedReadTimeout());
+    }
+
+    @Test
+    public void testNegativeReadTimeoutFallsBackToDefault() throws ConfigException {
+        Properties overrides = new Properties();
+        overrides.setProperty("userDefinedReadTimeout", "-5");
+        MerchantConfig config = configWithTimeoutProps(overrides);
+        assertEquals(10, config.getUserDefinedReadTimeout());
+    }
+
+    @Test
+    public void testUnconfiguredReadTimeoutUsesDefault() throws ConfigException {
+        MerchantConfig config = configWithTimeoutProps(new Properties());
+        assertEquals(10, config.getUserDefinedReadTimeout());
+    }
+
+    @Test
+    public void testReadTimeoutEqualToDefaultIsHonored() throws ConfigException {
+        // Boundary case: this is the exact value the original "<= DEFAULT" bug
+        // misclassified as "Incorrect" even though it equals the default itself.
+        Properties overrides = new Properties();
+        overrides.setProperty("userDefinedReadTimeout", "10");
+        MerchantConfig config = configWithTimeoutProps(overrides);
+        assertEquals(10, config.getUserDefinedReadTimeout());
+    }
+
+    @Test
+    public void testTighterConnectionTimeoutThanDefaultIsHonored() throws ConfigException {
+        Properties overrides = new Properties();
+        overrides.setProperty("userDefinedConnectionTimeout", "2");
+        MerchantConfig config = configWithTimeoutProps(overrides);
+        assertEquals(2, config.getUserDefinedConnectionTimeout());
+    }
+
+    @Test
+    public void testZeroConnectionTimeoutFallsBackToDefault() throws ConfigException {
+        Properties overrides = new Properties();
+        overrides.setProperty("userDefinedConnectionTimeout", "0");
+        MerchantConfig config = configWithTimeoutProps(overrides);
+        assertEquals(10, config.getUserDefinedConnectionTimeout());
+    }
+
+    @Test
+    public void testNegativeConnectionTimeoutFallsBackToDefault() throws ConfigException {
+        Properties overrides = new Properties();
+        overrides.setProperty("userDefinedConnectionTimeout", "-1");
+        MerchantConfig config = configWithTimeoutProps(overrides);
+        assertEquals(10, config.getUserDefinedConnectionTimeout());
+    }
+
+    @Test
+    public void testUnconfiguredConnectionTimeoutUsesDefault() throws ConfigException {
+        MerchantConfig config = configWithTimeoutProps(new Properties());
+        assertEquals(10, config.getUserDefinedConnectionTimeout());
+    }
+
+    @Test
+    public void testTighterWriteTimeoutThanDefaultIsHonored() throws ConfigException {
+        Properties overrides = new Properties();
+        overrides.setProperty("userDefinedWriteTimeout", "4");
+        MerchantConfig config = configWithTimeoutProps(overrides);
+        assertEquals(4, config.getUserDefinedWriteTimeout());
+    }
+
+    @Test
+    public void testZeroWriteTimeoutFallsBackToDefault() throws ConfigException {
+        Properties overrides = new Properties();
+        overrides.setProperty("userDefinedWriteTimeout", "0");
+        MerchantConfig config = configWithTimeoutProps(overrides);
+        assertEquals(10, config.getUserDefinedWriteTimeout());
+    }
+
+    @Test
+    public void testNegativeWriteTimeoutFallsBackToDefault() throws ConfigException {
+        Properties overrides = new Properties();
+        overrides.setProperty("userDefinedWriteTimeout", "-1");
+        MerchantConfig config = configWithTimeoutProps(overrides);
+        assertEquals(10, config.getUserDefinedWriteTimeout());
+    }
+
+    @Test
+    public void testUnconfiguredWriteTimeoutUsesDefault() throws ConfigException {
+        MerchantConfig config = configWithTimeoutProps(new Properties());
+        assertEquals(10, config.getUserDefinedWriteTimeout());
+    }
+
+    @Test
+    public void testTighterKeepAliveDurationThanDefaultIsHonored() throws ConfigException {
+        Properties overrides = new Properties();
+        overrides.setProperty("userDefinedKeepAliveDuration", "60");
+        MerchantConfig config = configWithTimeoutProps(overrides);
+        assertEquals(60, config.getUserDefinedKeepAliveDuration());
+    }
+
+    @Test
+    public void testZeroKeepAliveDurationFallsBackToDefault() throws ConfigException {
+        Properties overrides = new Properties();
+        overrides.setProperty("userDefinedKeepAliveDuration", "0");
+        MerchantConfig config = configWithTimeoutProps(overrides);
+        assertEquals(300, config.getUserDefinedKeepAliveDuration());
+    }
+
+    @Test
+    public void testNegativeKeepAliveDurationFallsBackToDefault() throws ConfigException {
+        Properties overrides = new Properties();
+        overrides.setProperty("userDefinedKeepAliveDuration", "-1");
+        MerchantConfig config = configWithTimeoutProps(overrides);
+        assertEquals(300, config.getUserDefinedKeepAliveDuration());
+    }
+
+    @Test
+    public void testUnconfiguredKeepAliveDurationUsesDefault() throws ConfigException {
+        MerchantConfig config = configWithTimeoutProps(new Properties());
+        assertEquals(300, config.getUserDefinedKeepAliveDuration());
+    }
+
+    @Test
+    public void testTighterMaxIdleConnectionsThanDefaultIsHonored() throws ConfigException {
+        Properties overrides = new Properties();
+        overrides.setProperty("userDefinedMaxIdleConnections", "1");
+        MerchantConfig config = configWithTimeoutProps(overrides);
+        assertEquals(1, config.getUserDefinedMaxIdleConnections());
+    }
+
+    @Test
+    public void testZeroMaxIdleConnectionsFallsBackToDefault() throws ConfigException {
+        Properties overrides = new Properties();
+        overrides.setProperty("userDefinedMaxIdleConnections", "0");
+        MerchantConfig config = configWithTimeoutProps(overrides);
+        assertEquals(5, config.getUserDefinedMaxIdleConnections());
+    }
+
+    @Test
+    public void testNegativeMaxIdleConnectionsFallsBackToDefault() throws ConfigException {
+        Properties overrides = new Properties();
+        overrides.setProperty("userDefinedMaxIdleConnections", "-1");
+        MerchantConfig config = configWithTimeoutProps(overrides);
+        assertEquals(5, config.getUserDefinedMaxIdleConnections());
+    }
+
+    @Test
+    public void testUnconfiguredMaxIdleConnectionsUsesDefault() throws ConfigException {
+        MerchantConfig config = configWithTimeoutProps(new Properties());
+        assertEquals(5, config.getUserDefinedMaxIdleConnections());
+    }
+
 }
